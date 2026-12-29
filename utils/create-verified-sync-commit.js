@@ -5,6 +5,7 @@ import * as core from '@actions/core';
 import * as exec from '@actions/exec';
 import * as github from '@actions/github';
 
+import { syncParent } from './checkout-sync-branch.js';
 import getStdOut from './get-stdout.js';
 
 const normalizeBranchName = (branch) => String(branch ?? '').replace(/^refs\/heads\//, '');
@@ -36,7 +37,7 @@ export default async (inputs, dependencies = {}) => {
     repo,
     ref: `heads/${branchName}`,
   });
-  const parentCommitSha = headRef.object.sha;
+  const parentCommitSha = syncParent(githubClient.context, branchName, headRef.object.sha);
 
   if (!changedFiles) {
     coreClient.info('No staged changes found for verified sync commit; skipping commit creation.');

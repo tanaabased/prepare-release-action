@@ -43,6 +43,8 @@ The `resolved-version` action output is available only after the action step com
 | ------------------ | ------------------------------------------------------------- |
 | `resolved-version` | The semver-valid version resolved for the current action run. |
 
+For GitHub release events with `sync=true`, `sync-branch` must point to `github.sha`. If commits differ, ordinary and verified sync stop before running your commands or publishing changes. Compare reported branch, expected SHA and actual SHA before retrying.
+
 When `sync-verified=true`, this action creates the sync commit with GitHub GraphQL `createCommitOnBranch` (instead of local `git commit`) and then pushes tags as usual.
 In this mode, `sync-username` and `sync-email` still configure local git but do not control the API commit identity.
 Also note that `sync-verified` does not support syncing symlink file changes.
