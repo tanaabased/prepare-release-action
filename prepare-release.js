@@ -8,6 +8,7 @@ import jsonfile from 'jsonfile';
 import semverClean from 'semver/functions/clean.js';
 import semverValid from 'semver/functions/valid.js';
 import set from 'lodash.set';
+import checkoutSyncBranch from './utils/checkout-sync-branch.js';
 import createVerifiedSyncCommit from './utils/create-verified-sync-commit.js';
 
 import getScriptVersion from './utils/get-script-version.js';
@@ -84,7 +85,7 @@ const main = async () => {
     await exec.exec('git', ['config', 'user.email', inputs.syncEmail]);
 
     // check out correct branch if we plan to sync back later
-    if (inputs.sync) await exec.exec('git', ['checkout', inputs.syncBranch]);
+    const pushRef = inputs.sync ? await checkoutSyncBranch(inputs.syncBranch) : undefined;
     core.endGroup();
 
     // run user specified commands
@@ -195,7 +196,7 @@ const main = async () => {
           'http.https://github.com/.extraheader',
           authString,
         ]);
-        if (!inputs.syncVerified) await exec.exec('git', ['push', 'origin', inputs.syncBranch]);
+        if (!inputs.syncVerified) await exec.exec('git', ['push', 'origin', pushRef]);
         for (const tag of tags) await exec.exec('git', ['push', '--force', 'origin', tag]);
       });
     }

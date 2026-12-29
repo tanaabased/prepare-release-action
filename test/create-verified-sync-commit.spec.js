@@ -42,6 +42,27 @@ describe('utils/create-verified-sync-commit', () => {
     );
   });
 
+  it('rejects release drift even when no changes need committing', async () => {
+    await assert.rejects(
+      createVerifiedSyncCommit(createInputs(), {
+        core: createCore(),
+        exec: createExec(),
+        getStdOut: () => '',
+        github: {
+          context: {
+            eventName: 'release',
+            sha: 'release-sha',
+            repo: { owner: 'acme', repo: 'widget' },
+          },
+        },
+        octokit: {
+          rest: { git: { getRef: async () => ({ data: { object: { sha: 'later-sha' } } }) } },
+        },
+      }),
+      /main.*expected release-sha.*actual later-sha/,
+    );
+  });
+
   it('should return parent commit when there are no staged changes', async () => {
     const inputs = createInputs();
     const octokit = {
@@ -183,7 +204,11 @@ describe('utils/create-verified-sync-commit', () => {
       fs: fsClient,
       getStdOut: () => ['M\tnotes.txt', 'A\tscripts/run.sh', 'D\tremoved.txt'].join('\n'),
       github: {
-        context: { repo: { owner: 'acme', repo: 'widget' } },
+        context: {
+          eventName: 'release',
+          sha: 'parent-sha',
+          repo: { owner: 'acme', repo: 'widget' },
+        },
         getOctokit: () => octokit,
       },
       path: {
