@@ -19,13 +19,15 @@ var __toESM = (mod, isNodeMode, target) => {
       return cached;
   }
   target = mod != null ? __create(__getProtoOf(mod)) : {};
-  const to = isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target;
-  for (let key of __getOwnPropNames(mod))
-    if (!__hasOwnProp.call(to, key))
-      __defProp(to, key, {
-        get: __accessProp.bind(mod, key),
-        enumerable: true
-      });
+  const to = isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", { value: mod, enumerable: true }) : target;
+  if (mod && typeof mod === "object" || typeof mod === "function") {
+    for (let key of __getOwnPropNames(mod))
+      if (!__hasOwnProp.call(to, key))
+        __defProp(to, key, {
+          get: __accessProp.bind(mod, key),
+          enumerable: true
+        });
+  }
   if (canCache)
     cache.set(mod, to);
   return to;
@@ -34,80 +36,82 @@ var __commonJS = (cb, mod) => () => (mod || cb((mod = { exports: {} }).exports, 
 var __require = import.meta.require;
 
 // node_modules/ansis/index.cjs
-var require_ansis = __commonJS((exports, module) => {
+var require_ansis = __commonJS(function(exports, module) {
   var e;
-  var r;
-  var { defineProperty: t, setPrototypeOf: n, create: l, keys: o } = Object;
+  var { defineProperty: r, getPrototypeOf: t, setPrototypeOf: n, create: o, keys: l } = Object;
   var i = "";
-  var { round: s, max: f } = Math;
-  var u = (e2) => {
-    let r2 = /([a-f\d]{3,6})/i.exec(e2)?.[1], t2 = r2?.length, n2 = parseInt(6 ^ t2 ? 3 ^ t2 ? "0" : r2[0] + r2[0] + r2[1] + r2[1] + r2[2] + r2[2] : r2, 16);
-    return [n2 >> 16 & 255, n2 >> 8 & 255, 255 & n2];
+  var { round: f, max: s } = Math;
+  var u = (e) => {
+    let r = /([a-f\d]{3,6})/i.exec(e)?.[0], t = r?.length, n = "0x" + (6 ^ t ? 3 ^ t ? "0" : r[0] + r[0] + r[1] + r[1] + r[2] + r[2] : r) | 0;
+    return [n >> 16, n >> 8 & 255, 255 & n];
   };
-  var a = (e2, r2, t2) => e2 ^ r2 || r2 ^ t2 ? 16 + 36 * s(e2 / 51) + 6 * s(r2 / 51) + s(t2 / 51) : 8 > e2 ? 16 : e2 > 248 ? 231 : s(24 * (e2 - 8) / 247) + 232;
-  var c = (e2) => {
-    let r2, t2, n2, l2, o2;
-    return 8 > e2 ? 30 + e2 : 16 > e2 ? 82 + e2 : (232 > e2 ? (o2 = (e2 -= 16) % 36, r2 = (e2 / 36 | 0) / 5, t2 = (o2 / 6 | 0) / 5, n2 = o2 % 6 / 5) : r2 = t2 = n2 = (10 * (e2 - 232) + 8) / 255, l2 = 2 * f(r2, t2, n2), l2 ? 30 + (s(n2) << 2 | s(t2) << 1 | s(r2)) + (2 ^ l2 ? 0 : 60) : 30);
+  var a = (e) => {
+    if (8 > e)
+      return 30 + e;
+    if (16 > e)
+      return 82 + e;
+    if (e > 231)
+      return e > 243 ? 37 : 30;
+    let r = (e -= 16) % 36, t = e / 36 | 0, n = r / 6 | 0, o = r % 6;
+    return 30 + (t > 2 | (n > 2) << 1 | (o > 2) << 2) + (s(t, n, o) > 4 ? 60 : 0);
   };
-  var g = { open: i, close: i };
-  var b = 39;
-  var d = 49;
-  var p = {};
-  var $ = ({ p: e2 }, { open: t2 = "", close: l2 = "", f: o2 }) => {
-    let s2 = (e3, ...r2) => {
-      if (!e3) {
-        if (t2 && t2 === l2)
-          return t2;
-        if ((e3 ?? i) === i)
+  var c = { open: i, close: i };
+  var g = (e, { open: r = "", close: o = "", f: l }) => {
+    let f = (e.open || i) + r, s = o + (e.close || i), u = (e, ...t) => {
+      if (!e) {
+        if (!o)
+          return r;
+        if ((e ?? i) === i)
           return i;
       }
-      let n2, f3 = s2.p, u3 = f3.o, a2 = f3.c, c2 = o2 ? o2(e3, ...r2) : e3.raw ? String.raw({ raw: e3 }, ...r2) : i + e3;
-      if (c2.includes("\x1B"))
-        for (;f3; f3 = f3.p) {
-          let { t: e4, l: r3 } = f3, t3 = r3.length, l3 = i, o3 = 0;
-          if (t3)
-            for (;~(n2 = c2.indexOf(r3, o3)); o3 = n2 + t3)
-              l3 += c2.slice(o3, n2) + e4;
-          c2 = l3 + c2.slice(o3);
+      let n, a = l ? l(e, ...t) : e.raw ? String.raw({ raw: e }, ...t) : i + e, c = u;
+      if (a.includes("\x1B"))
+        for (;c = c.p; ) {
+          let { t: e, o: r } = c, t = r.length, o = i, l = 0;
+          if (t)
+            for (;~(n = a.indexOf(r, l)); l = n + t)
+              o += a.slice(l, n) + e;
+          a = o + a.slice(l);
         }
-      return u3 + (c2.includes(`
-`) ? c2.replace(/(\r?\n)/g, a2 + "$1" + u3) : c2) + a2;
-    }, f2 = t2, u2 = l2;
-    return e2 && (f2 = e2.o + t2, u2 = l2 + e2.c), n(s2, r), s2.p = { t: t2, l: l2, o: s2.open = f2, c: s2.close = u2, p: e2 }, s2;
+      return f + (a.includes(`
+`) ? a.replace(/(\r?\n)/g, s + "$1" + f) : a) + s;
+    };
+    return n(u, t(e)).p = { t: r, o, p: e.p }, u.open = f, u.close = s, u;
   };
-  var h = new function s2(f2 = globalThis) {
-    let h2, y, m = typeof f2 == "number" ? f2 : ((r2) => {
-      let t2 = r2.process ?? {}, n2 = t2.argv ?? [], l2 = t2.env ?? {}, i2 = 0;
+  var d = new function t(s = globalThis) {
+    let d = typeof s == "number" ? s : ((r) => {
+      let t, n = r.process ?? {}, o = n.argv ?? [], i = n.env ?? {}, f = 0;
       try {
-        i2 = ((r3, t3, n3) => (e = t3.TERM, { "24bit": 3, truecolor: 3, ansi256: 2, ansi: 1 }[t3.COLORTERM] || (t3.CI ? /,GITHUB/.test(n3) ? 3 : 1 : (t3.PM2_HOME || /edge/.test(t3.NEXT_RUNTIME) || r3.stdout?.isTTY) && e !== "dumb" ? r3.platform === "win32" ? 3 : /-256/.test(e) ? 2 : 1 : 0)))(t2, l2, "," + o(l2).join(","));
-      } catch (e2) {
-        l2 = {};
+        f = ((r, t, n) => (e = t.TERM, e === "dumb" ? 0 : { "24bit": 3, truecolor: 3, ansi256: 2, ansi: 1 }[t.COLORTERM] || (t.CI ? /,GITHUB/.test(n) ? 3 : 1 : r.platform === "win32" ? 3 : /-256/.test(e) ? 2 : 1)))(n, i, "," + l(i).join(",")), t = n.stdout?.isTTY || i.CI || i.PM2_HOME || /edge/.test(i.NEXT_RUNTIME);
+      } catch (e) {
+        i = {};
       }
-      let s3, f3 = i2 || 1, u2 = "FORCE_COLOR", a2 = { false: 0, 0: 0, 1: 1, 2: 2, 3: 3 }[l2[u2]] ?? f3, c2 = -1;
-      for (s3 of n2)
-        /^--color=?(true|always)?$/.test(s3) && (c2 = f3), /^--(no-color|color=(false|never))$/.test(s3) && (c2 = 0);
-      return r2.window?.chrome ? 3 : (u2 in l2) ? a2 : ~c2 ? c2 : l2.NO_COLOR ? 0 : i2;
-    })(f2), w = { Ansis: s2, level: m, isSupported: () => v, strip: (e2) => e2.replace(/[\u001B\u009B][[()#;?]*(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?[0-9A-ORZcf-nqry=><]/g, i), extend(e2) {
-      for (let r2 in e2) {
-        let t2 = e2[r2], n2 = (typeof t2)[0];
-        n2 === "s" && (O(B(r2), I(...u(t2))), t2 = H(...u(t2))), O(r2, t2, n2 === "f");
+      let s, u = f || 1, a = "FORCE_COLOR", c = { false: 0, 0: 0, 1: 1, 2: 2, 3: 3 }[i[a]] ?? u, g = -1;
+      for (s of o)
+        /^--color=?(true|always)?$/.test(s) && (g = u), /^--(no-color|color=(false|never))$/.test(s) && (g = 0);
+      return r.window?.chrome ? 3 : (a in i) ? c : ~g ? g : i.NO_COLOR ? 0 : t ? f : 0;
+    })(s), b = {}, p = { Ansis: t, level: d, isSupported: () => m, strip: (e) => e.replace(/\u001B][^\u0007]*\u0007|[\u001B\u009B][[()#;?]*(?:\d+(?:;\d*)*)?[\dA-ORZcf-nqry=><]/g, i), extend(e) {
+      for (let r in e) {
+        let t = e[r];
+        (typeof t)[0] === "s" && (h(w(r), A(...u(t))), t = P(...u(t))), h(r, t);
       }
-      return n(w, r = l({}, p)), w;
-    } }, O = (e2, r2, n2) => {
-      p[e2] = { get() {
-        let l2 = n2 ? (...e3) => $(this, r2(...e3)) : $(this, r2);
-        return t(this, e2, { value: l2 }), l2;
+      return n(p, o({}, b));
+    } }, h = (e, t) => {
+      b[e] = { get() {
+        return r(this, e, { value: t.call ? (...e) => g(this, t(...e)) : g(this, t) })[e];
       } };
-    }, v = m > 0, _ = (e2, r2) => v ? { open: `\x1B[${e2}m`, close: `\x1B[${r2}m` } : g, k = (e2) => (r2) => e2(...u(r2)), x = (e2, r2) => (t2, n2, l2) => _(`${e2}8;2;${t2};${n2};${l2}`, r2), R = (e2) => (r2, t2, n2) => e2(a(r2, t2, n2)), A = (e2, r2) => (t2, n2, l2) => _(c(a(t2, n2, l2)) + e2, r2), B = (e2) => "bg" + e2[0].toUpperCase() + e2.slice(1), C = "Bright", H = x(3, b), I = x(4, d), P = (e2) => _("38;5;" + e2, b), S = (e2) => _("48;5;" + e2, d);
-    return m === 2 ? (H = R(P), I = R(S)) : m === 1 && (H = A(0, b), I = A(10, d), P = (e2) => _(c(e2), b), S = (e2) => _(c(e2) + 10, d)), y = { fg: P, bg: S, rgb: H, bgRgb: I, hex: k(H), bgHex: k(I), visible: g, reset: _(0, 0), bold: _(1, 22), dim: _(2, 22), italic: _(3, 23), underline: _(4, 24), inverse: _(7, 27), hidden: _(8, 28), strikethrough: _(9, 29), link: { f: (e2, r2 = e2) => v ? `\x1B]8;;${e2}\x07${r2}\x1B]8;;\x07` : r2 != e2 ? `${r2} (\u200B${e2}\u200B)` : e2 } }, "gray,black,red,green,yellow,blue,magenta,cyan,white".split(",").map((e2, r2) => {
-      h2 = B(e2), r2 ? (y[e2 + C] = _(89 + r2, b), y[h2 + C] = _(99 + r2, d)) : r2 = 61, y[e2] = _(29 + r2, b), y[h2] = _(39 + r2, d);
-    }), w.extend(y);
+    }, y = 1 ^ d, $ = d > 2, m = d > 0, O = (e, r) => m ? { open: `\x1B[${e}m`, close: r ? `\x1B[${r}m` : i } : c, w = (e) => "bg" + e[0].toUpperCase() + e.slice(1), v = (e) => (r) => e(...u(r)), x = (e, r) => (t, n, o) => O(`${e}8;2;${t};${n};${o}`, r), _ = (e) => (r, t, n) => e(((e, r, t) => e ^ r | r ^ t ? 16 + 36 * f(e / 51) + 6 * f(r / 51) + f(t / 51) : 8 > e ? 16 : e > 248 ? 231 : f(24 * (e - 8) / 247) + 232)(r, t, n)), k = (e) => O(y ? "38;5;" + e : a(e), 39), R = (e) => O(y ? "48;5;" + e : a(e) + 10, 49), P = $ ? x(3, 39) : _(k), A = $ ? x(4, 49) : _(R), B = { fg: k, bg: R, rgb: P, bgRgb: A, hex: v(P), bgHex: v(A), visible: c, reset: O(0, i), bold: O(1, 22), dim: O(2, 22), italic: O(3, 23), underline: O(4, 24), inverse: O(7, 27), hidden: O(8, 28), strikethrough: O(9, 29), link: { f: (e, r = e) => m ? `\x1B]8;;${e}\x07${r}\x1B]8;;\x07` : r != e ? r + ` (\u200B${e}\u200B)` : e } }, C = (e, r) => {
+      B[e] = O(r, 39), B[w(e)] = O(r + 10, 49);
+    };
+    return "gray,black,red,green,yellow,blue,magenta,cyan,white".split(",").map((e, r) => {
+      r ? C(e + "Bright", 89 + r) : r = 61, C(e, 29 + r);
+    }), p.extend(B);
   };
-  module.exports = h.default = h;
+  module.exports = d.default = d;
 });
 
 // node_modules/ms/index.js
-var require_ms = __commonJS((exports, module) => {
+var require_ms = __commonJS(function(exports, module) {
   var s = 1000;
   var m = s * 60;
   var h = m * 60;
@@ -217,7 +221,7 @@ var require_ms = __commonJS((exports, module) => {
 });
 
 // node_modules/debug/src/common.js
-var require_common = __commonJS((exports, module) => {
+var require_common = __commonJS(function(exports, module) {
   function setup(env) {
     createDebug.debug = createDebug;
     createDebug.default = createDebug;
@@ -392,7 +396,7 @@ var require_common = __commonJS((exports, module) => {
 });
 
 // node_modules/debug/src/browser.js
-var require_browser = __commonJS((exports, module) => {
+var require_browser = __commonJS(function(exports, module) {
   exports.formatArgs = formatArgs;
   exports.save = save;
   exports.load = load;
@@ -552,7 +556,7 @@ var require_browser = __commonJS((exports, module) => {
 });
 
 // node_modules/has-flag/index.js
-var require_has_flag = __commonJS((exports, module) => {
+var require_has_flag = __commonJS(function(exports, module) {
   module.exports = (flag, argv = process.argv) => {
     const prefix = flag.startsWith("-") ? "" : flag.length === 1 ? "-" : "--";
     const position = argv.indexOf(prefix + flag);
@@ -562,7 +566,7 @@ var require_has_flag = __commonJS((exports, module) => {
 });
 
 // node_modules/supports-color/index.js
-var require_supports_color = __commonJS((exports, module) => {
+var require_supports_color = __commonJS(function(exports, module) {
   var os = __require("os");
   var tty = __require("tty");
   var hasFlag = require_has_flag();
@@ -673,7 +677,7 @@ var require_supports_color = __commonJS((exports, module) => {
 });
 
 // node_modules/debug/src/node.js
-var require_node = __commonJS((exports, module) => {
+var require_node = __commonJS(function(exports, module) {
   var tty = __require("tty");
   var util = __require("util");
   exports.init = init;
@@ -790,8 +794,8 @@ var require_node = __commonJS((exports, module) => {
     return "colors" in exports.inspectOpts ? Boolean(exports.inspectOpts.colors) : tty.isatty(process.stderr.fd);
   }
   function formatArgs(args) {
-    const { namespace: name, useColors: useColors2 } = this;
-    if (useColors2) {
+    const { namespace: name, useColors } = this;
+    if (useColors) {
       const c = this.color;
       const colorCode = "\x1B[3" + (c < 8 ? c : "8;5;" + c);
       const prefix = `  ${colorCode};1m${name} \x1B[0m`;
@@ -844,7 +848,7 @@ var require_node = __commonJS((exports, module) => {
 });
 
 // node_modules/debug/src/index.js
-var require_src = __commonJS((exports, module) => {
+var require_src = __commonJS(function(exports, module) {
   if (typeof process === "undefined" || process.type === "renderer" || false || process.__nwjs) {
     module.exports = require_browser();
   } else {
@@ -853,13 +857,13 @@ var require_src = __commonJS((exports, module) => {
 });
 
 // node_modules/semver/internal/debug.js
-var require_debug = __commonJS((exports, module) => {
+var require_debug = __commonJS(function(exports, module) {
   var debug = typeof process === "object" && process.env && process.env.NODE_DEBUG && /\bsemver\b/i.test(process.env.NODE_DEBUG) ? (...args) => console.error("SEMVER", ...args) : () => {};
   module.exports = debug;
 });
 
 // node_modules/semver/internal/constants.js
-var require_constants = __commonJS((exports, module) => {
+var require_constants = __commonJS(function(exports, module) {
   var SEMVER_SPEC_VERSION = "2.0.0";
   var MAX_LENGTH = 256;
   var MAX_SAFE_INTEGER = Number.MAX_SAFE_INTEGER || 9007199254740991;
@@ -887,7 +891,7 @@ var require_constants = __commonJS((exports, module) => {
 });
 
 // node_modules/semver/internal/re.js
-var require_re = __commonJS((exports, module) => {
+var require_re = __commonJS(function(exports, module) {
   var {
     MAX_SAFE_COMPONENT_LENGTH,
     MAX_SAFE_BUILD_LENGTH,
@@ -972,7 +976,7 @@ var require_re = __commonJS((exports, module) => {
 });
 
 // node_modules/semver/internal/parse-options.js
-var require_parse_options = __commonJS((exports, module) => {
+var require_parse_options = __commonJS(function(exports, module) {
   var looseOption = Object.freeze({ loose: true });
   var emptyOpts = Object.freeze({});
   var parseOptions = (options) => {
@@ -988,21 +992,21 @@ var require_parse_options = __commonJS((exports, module) => {
 });
 
 // node_modules/semver/internal/identifiers.js
-var require_identifiers = __commonJS((exports, module) => {
+var require_identifiers = __commonJS(function(exports, module) {
   var numeric = /^[0-9]+$/;
-  var compareIdentifiers = (a2, b) => {
-    if (typeof a2 === "number" && typeof b === "number") {
-      return a2 === b ? 0 : a2 < b ? -1 : 1;
+  var compareIdentifiers = (a, b) => {
+    if (typeof a === "number" && typeof b === "number") {
+      return a === b ? 0 : a < b ? -1 : 1;
     }
-    const anum = numeric.test(a2);
+    const anum = numeric.test(a);
     const bnum = numeric.test(b);
     if (anum && bnum) {
-      a2 = +a2;
+      a = +a;
       b = +b;
     }
-    return a2 === b ? 0 : anum && !bnum ? -1 : bnum && !anum ? 1 : a2 < b ? -1 : 1;
+    return a === b ? 0 : anum && !bnum ? -1 : bnum && !anum ? 1 : a < b ? -1 : 1;
   };
-  var rcompareIdentifiers = (a2, b) => compareIdentifiers(b, a2);
+  var rcompareIdentifiers = (a, b) => compareIdentifiers(b, a);
   module.exports = {
     compareIdentifiers,
     rcompareIdentifiers
@@ -1010,12 +1014,24 @@ var require_identifiers = __commonJS((exports, module) => {
 });
 
 // node_modules/semver/classes/semver.js
-var require_semver = __commonJS((exports, module) => {
+var require_semver = __commonJS(function(exports, module) {
   var debug = require_debug();
   var { MAX_LENGTH, MAX_SAFE_INTEGER } = require_constants();
   var { safeRe: re, t } = require_re();
   var parseOptions = require_parse_options();
   var { compareIdentifiers } = require_identifiers();
+  var isPrereleaseIdentifier = (prerelease, identifier) => {
+    const identifiers = identifier.split(".");
+    if (identifiers.length > prerelease.length) {
+      return false;
+    }
+    for (let i = 0;i < identifiers.length; i++) {
+      if (compareIdentifiers(prerelease[i], identifiers[i]) !== 0) {
+        return false;
+      }
+    }
+    return true;
+  };
 
   class SemVer {
     constructor(version, options) {
@@ -1129,19 +1145,19 @@ var require_semver = __commonJS((exports, module) => {
       }
       let i = 0;
       do {
-        const a2 = this.prerelease[i];
+        const a = this.prerelease[i];
         const b = other.prerelease[i];
-        debug("prerelease compare", i, a2, b);
-        if (a2 === undefined && b === undefined) {
+        debug("prerelease compare", i, a, b);
+        if (a === undefined && b === undefined) {
           return 0;
         } else if (b === undefined) {
           return 1;
-        } else if (a2 === undefined) {
+        } else if (a === undefined) {
           return -1;
-        } else if (a2 === b) {
+        } else if (a === b) {
           continue;
         } else {
-          return compareIdentifiers(a2, b);
+          return compareIdentifiers(a, b);
         }
       } while (++i);
     }
@@ -1151,19 +1167,19 @@ var require_semver = __commonJS((exports, module) => {
       }
       let i = 0;
       do {
-        const a2 = this.build[i];
+        const a = this.build[i];
         const b = other.build[i];
-        debug("build compare", i, a2, b);
-        if (a2 === undefined && b === undefined) {
+        debug("build compare", i, a, b);
+        if (a === undefined && b === undefined) {
           return 0;
         } else if (b === undefined) {
           return 1;
-        } else if (a2 === undefined) {
+        } else if (a === undefined) {
           return -1;
-        } else if (a2 === b) {
+        } else if (a === b) {
           continue;
         } else {
-          return compareIdentifiers(a2, b);
+          return compareIdentifiers(a, b);
         }
       } while (++i);
     }
@@ -1255,8 +1271,9 @@ var require_semver = __commonJS((exports, module) => {
             if (identifierBase === false) {
               prerelease = [identifier];
             }
-            if (compareIdentifiers(this.prerelease[0], identifier) === 0) {
-              if (isNaN(this.prerelease[1])) {
+            if (isPrereleaseIdentifier(this.prerelease, identifier)) {
+              const prereleaseBase = this.prerelease[identifier.split(".").length];
+              if (isNaN(prereleaseBase)) {
                 this.prerelease = prerelease;
               }
             } else {
@@ -1279,7 +1296,7 @@ var require_semver = __commonJS((exports, module) => {
 });
 
 // node_modules/semver/functions/parse.js
-var require_parse = __commonJS((exports, module) => {
+var require_parse = __commonJS(function(exports, module) {
   var SemVer = require_semver();
   var parse = (version, options, throwErrors = false) => {
     if (version instanceof SemVer) {
@@ -1298,7 +1315,7 @@ var require_parse = __commonJS((exports, module) => {
 });
 
 // node_modules/semver/functions/clean.js
-var require_clean = __commonJS((exports, module) => {
+var require_clean = __commonJS(function(exports, module) {
   var parse = require_parse();
   var clean = (version, options) => {
     const s = parse(version.trim().replace(/^[=v]+/, ""), options);
@@ -1329,6 +1346,7 @@ import { format as format2, inspect } from "util";
 // node_modules/ansis/index.mjs
 var import__ = __toESM(require_ansis(), 1);
 var ansis_default = import__.default;
+var { Ansis, fg, bg, rgb, bgRgb, hex, bgHex, reset, inverse, hidden, visible, link, bold, dim, italic, underline, strikethrough, black, red, green, yellow, blue, magenta, cyan, white, gray, redBright, greenBright, yellowBright, blueBright, magentaBright, cyanBright, whiteBright, bgBlack, bgRed, bgGreen, bgYellow, bgBlue, bgMagenta, bgCyan, bgWhite, bgGray, bgRedBright, bgGreenBright, bgYellowBright, bgBlueBright, bgMagentaBright, bgCyanBright, bgWhiteBright } = import__.default;
 
 // lib/version-injector-cli.js
 var import_debug = __toESM(require_src(), 1);
@@ -1591,11 +1609,11 @@ function tokenizeArgString(argString) {
 
 // node_modules/yargs-parser/build/lib/yargs-parser-types.js
 var DefaultValuesForTypeKey;
-(function(DefaultValuesForTypeKey2) {
-  DefaultValuesForTypeKey2["BOOLEAN"] = "boolean";
-  DefaultValuesForTypeKey2["STRING"] = "string";
-  DefaultValuesForTypeKey2["NUMBER"] = "number";
-  DefaultValuesForTypeKey2["ARRAY"] = "array";
+(function(DefaultValuesForTypeKey) {
+  DefaultValuesForTypeKey["BOOLEAN"] = "boolean";
+  DefaultValuesForTypeKey["STRING"] = "string";
+  DefaultValuesForTypeKey["NUMBER"] = "number";
+  DefaultValuesForTypeKey["ARRAY"] = "array";
 })(DefaultValuesForTypeKey || (DefaultValuesForTypeKey = {}));
 
 // node_modules/yargs-parser/build/lib/yargs-parser.js
@@ -1672,13 +1690,13 @@ class YargsParser {
     const negatedBoolean = new RegExp("^--" + configuration["negation-prefix"] + "(.+)");
     [].concat(opts.array || []).filter(Boolean).forEach(function(opt) {
       const key = typeof opt === "object" ? opt.key : opt;
-      const assignment = Object.keys(opt).map(function(key2) {
+      const assignment = Object.keys(opt).map(function(key) {
         const arrayFlagKeys = {
           boolean: "bools",
           string: "strings",
           number: "numbers"
         };
-        return arrayFlagKeys[key2];
+        return arrayFlagKeys[key];
       }).filter(Boolean).pop();
       if (assignment) {
         flags[assignment][key] = true;
@@ -1918,7 +1936,7 @@ class YargsParser {
         argv._.push(maybeCoercedNumber);
       }
     }
-    function eatNargs(i, key, args2, argAfterEqualSign) {
+    function eatNargs(i, key, args, argAfterEqualSign) {
       let ii;
       let toEat = checkAllAliases(key, flags.nargs);
       toEat = typeof toEat !== "number" || isNaN(toEat) ? 1 : toEat;
@@ -1931,13 +1949,13 @@ class YargsParser {
       }
       let available = isUndefined(argAfterEqualSign) ? 0 : 1;
       if (configuration["nargs-eats-options"]) {
-        if (args2.length - (i + 1) + available < toEat) {
+        if (args.length - (i + 1) + available < toEat) {
           error = Error(__("Not enough arguments following: %s", key));
         }
         available = toEat;
       } else {
-        for (ii = i + 1;ii < args2.length; ii++) {
-          if (!args2[ii].match(/^-[^0-9]/) || args2[ii].match(negative) || isUnknownOptionAsArg(args2[ii]))
+        for (ii = i + 1;ii < args.length; ii++) {
+          if (!args[ii].match(/^-[^0-9]/) || args[ii].match(negative) || isUnknownOptionAsArg(args[ii]))
             available++;
           else
             break;
@@ -1951,13 +1969,13 @@ class YargsParser {
         consumed--;
       }
       for (ii = i + 1;ii < consumed + i + 1; ii++) {
-        setArg(key, args2[ii]);
+        setArg(key, args[ii]);
       }
       return i + consumed;
     }
-    function eatArray(i, key, args2, argAfterEqualSign) {
+    function eatArray(i, key, args, argAfterEqualSign) {
       let argsToSet = [];
-      let next = argAfterEqualSign || args2[i + 1];
+      let next = argAfterEqualSign || args[i + 1];
       const nargsCount = checkAllAliases(key, flags.nargs);
       if (checkAllAliases(key, flags.bools) && !/^(true|false)$/.test(next)) {
         argsToSet.push(true);
@@ -1970,10 +1988,10 @@ class YargsParser {
         if (!isUndefined(argAfterEqualSign)) {
           argsToSet.push(processValue(key, argAfterEqualSign, true));
         }
-        for (let ii = i + 1;ii < args2.length; ii++) {
+        for (let ii = i + 1;ii < args.length; ii++) {
           if (!configuration["greedy-arrays"] && argsToSet.length > 0 || nargsCount && typeof nargsCount === "number" && argsToSet.length >= nargsCount)
             break;
-          next = args2[ii];
+          next = args[ii];
           if (/^-/.test(next) && !negative.test(next) && !isUnknownOptionAsArg(next))
             break;
           i = ii;
@@ -2005,9 +2023,9 @@ class YargsParser {
       if (splitKey.length > 1 && configuration["dot-notation"]) {
         (flags.aliases[splitKey[0]] || []).forEach(function(x) {
           let keyProperties = x.split(".");
-          const a2 = [].concat(splitKey);
-          a2.shift();
-          keyProperties = keyProperties.concat(a2);
+          const a = [].concat(splitKey);
+          a.shift();
+          keyProperties = keyProperties.concat(a);
           if (!(flags.aliases[key] || []).includes(keyProperties.join("."))) {
             setKey(argv, keyProperties, value);
           }
@@ -2015,14 +2033,14 @@ class YargsParser {
       }
       if (checkAllAliases(key, flags.normalize) && !checkAllAliases(key, flags.arrays)) {
         const keys = [key].concat(flags.aliases[key] || []);
-        keys.forEach(function(key2) {
-          Object.defineProperty(argvReturn, key2, {
+        keys.forEach(function(key) {
+          Object.defineProperty(argvReturn, key, {
             enumerable: true,
             get() {
               return val;
             },
-            set(value2) {
-              val = typeof value2 === "string" ? mixin.normalize(value2) : value2;
+            set(value) {
+              val = typeof value === "string" ? mixin.normalize(value) : value;
             }
           });
         });
@@ -2053,8 +2071,8 @@ class YargsParser {
       }
       if (checkAllAliases(key, flags.normalize) && checkAllAliases(key, flags.arrays)) {
         if (Array.isArray(val))
-          value = val.map((val2) => {
-            return mixin.normalize(val2);
+          value = val.map((val) => {
+            return mixin.normalize(val);
           });
         else
           value = mixin.normalize(val);
@@ -2072,11 +2090,11 @@ class YargsParser {
       }
       return value;
     }
-    function setConfig(argv2) {
+    function setConfig(argv) {
       const configLookup = Object.create(null);
       applyDefaultsAndAliases(configLookup, flags.aliases, defaults);
       Object.keys(flags.configs).forEach(function(configKey) {
-        const configPath = argv2[configKey] || configLookup[configKey];
+        const configPath = argv[configKey] || configLookup[configKey];
         if (configPath) {
           try {
             let config = null;
@@ -2099,7 +2117,7 @@ class YargsParser {
           } catch (ex) {
             if (ex.name === "PermissionDenied")
               error = ex;
-            else if (argv2[configKey])
+            else if (argv[configKey])
               error = Error(__("Invalid JSON config file: %s", configPath));
           }
         }
@@ -2125,7 +2143,7 @@ class YargsParser {
         });
       }
     }
-    function applyEnvVars(argv2, configOnly) {
+    function applyEnvVars(argv, configOnly) {
       if (typeof envPrefix === "undefined")
         return;
       const prefix = typeof envPrefix === "string" ? envPrefix : "";
@@ -2138,24 +2156,24 @@ class YargsParser {
             }
             return camelCase(key);
           });
-          if ((configOnly && flags.configs[keys.join(".")] || !configOnly) && !hasKey(argv2, keys)) {
+          if ((configOnly && flags.configs[keys.join(".")] || !configOnly) && !hasKey(argv, keys)) {
             setArg(keys.join("."), env[envVar]);
           }
         }
       });
     }
-    function applyCoercions(argv2) {
+    function applyCoercions(argv) {
       let coerce;
       const applied = new Set;
-      Object.keys(argv2).forEach(function(key) {
+      Object.keys(argv).forEach(function(key) {
         if (!applied.has(key)) {
           coerce = checkAllAliases(key, flags.coercions);
           if (typeof coerce === "function") {
             try {
-              const value = maybeCoerceNumber(key, coerce(argv2[key]));
+              const value = maybeCoerceNumber(key, coerce(argv[key]));
               [].concat(flags.aliases[key] || [], key).forEach((ali) => {
                 applied.add(ali);
-                argv2[ali] = value;
+                argv[ali] = value;
               });
             } catch (err) {
               error = err;
@@ -2164,25 +2182,25 @@ class YargsParser {
         }
       });
     }
-    function setPlaceholderKeys(argv2) {
+    function setPlaceholderKeys(argv) {
       flags.keys.forEach((key) => {
         if (~key.indexOf("."))
           return;
-        if (typeof argv2[key] === "undefined")
-          argv2[key] = undefined;
+        if (typeof argv[key] === "undefined")
+          argv[key] = undefined;
       });
-      return argv2;
+      return argv;
     }
-    function applyDefaultsAndAliases(obj, aliases2, defaults2, canLog = false) {
-      Object.keys(defaults2).forEach(function(key) {
+    function applyDefaultsAndAliases(obj, aliases, defaults, canLog = false) {
+      Object.keys(defaults).forEach(function(key) {
         if (!hasKey(obj, key.split("."))) {
-          setKey(obj, key.split("."), defaults2[key]);
+          setKey(obj, key.split("."), defaults[key]);
           if (canLog)
             defaulted[key] = true;
-          (aliases2[key] || []).forEach(function(x) {
+          (aliases[key] || []).forEach(function(x) {
             if (hasKey(obj, x.split(".")))
               return;
-            setKey(obj, x.split("."), defaults2[key]);
+            setKey(obj, x.split("."), defaults[key]);
           });
         }
       });
@@ -2191,8 +2209,8 @@ class YargsParser {
       let o = obj;
       if (!configuration["dot-notation"])
         keys = [keys.join(".")];
-      keys.slice(0, -1).forEach(function(key2) {
-        o = o[key2] || {};
+      keys.slice(0, -1).forEach(function(key) {
+        o = o[key] || {};
       });
       const key = keys[keys.length - 1];
       if (typeof o !== "object")
@@ -2204,20 +2222,20 @@ class YargsParser {
       let o = obj;
       if (!configuration["dot-notation"])
         keys = [keys.join(".")];
-      keys.slice(0, -1).forEach(function(key2) {
-        key2 = sanitizeKey(key2);
-        if (typeof o === "object" && o[key2] === undefined) {
-          o[key2] = {};
+      keys.slice(0, -1).forEach(function(key) {
+        key = sanitizeKey(key);
+        if (typeof o === "object" && o[key] === undefined) {
+          o[key] = {};
         }
-        if (typeof o[key2] !== "object" || Array.isArray(o[key2])) {
-          if (Array.isArray(o[key2])) {
-            o[key2].push({});
+        if (typeof o[key] !== "object" || Array.isArray(o[key])) {
+          if (Array.isArray(o[key])) {
+            o[key].push({});
           } else {
-            o[key2] = [o[key2], {}];
+            o[key] = [o[key], {}];
           }
-          o = o[key2][o[key2].length - 1];
+          o = o[key][o[key].length - 1];
         } else {
-          o = o[key2];
+          o = o[key];
         }
       });
       const key = sanitizeKey(keys[keys.length - 1]);
@@ -2248,8 +2266,8 @@ class YargsParser {
         o[key] = value;
       }
     }
-    function extendAliases(...args2) {
-      args2.forEach(function(obj) {
+    function extendAliases(...args) {
+      args.forEach(function(obj) {
         Object.keys(obj || {}).forEach(function(key) {
           if (flags.aliases[key])
             return;
@@ -2283,7 +2301,7 @@ class YargsParser {
     function checkAllAliases(key, flag) {
       const toCheck = [].concat(flags.aliases[key] || [], key);
       const keys = Object.keys(flag);
-      const setAlias = toCheck.find((key2) => keys.includes(key2));
+      const setAlias = toCheck.find((key) => keys.includes(key));
       return setAlias ? flag[setAlias] : false;
     }
     function hasAnyFlag(key) {
@@ -2530,15 +2548,15 @@ var parseArgs = (rawArgv) => lib_default(normalizeRawArgv(rawArgv), {
     "strip-dashed": true
   }
 });
-var buildEnvironment = (env2) => Object.freeze({
-  insert: normalizeEnvValue(env2.VERSION_INJECTOR_INSERT),
-  name: normalizeEnvValue(env2.VERSION_INJECTOR_NAME),
-  style: normalizeEnvValue(env2.VERSION_INJECTOR_STYLE),
-  versionValue: env2.VERSION_INJECTOR_VERSION === undefined ? null : String(env2.VERSION_INJECTOR_VERSION)
+var buildEnvironment = (env) => Object.freeze({
+  insert: normalizeEnvValue(env.VERSION_INJECTOR_INSERT),
+  name: normalizeEnvValue(env.VERSION_INJECTOR_NAME),
+  style: normalizeEnvValue(env.VERSION_INJECTOR_STYLE),
+  versionValue: env.VERSION_INJECTOR_VERSION === undefined ? null : String(env.VERSION_INJECTOR_VERSION)
 });
-var resolve_version_injector_options_default = (rawArgv, { debug = false, env: env2 = process.env } = {}) => {
+var resolve_version_injector_options_default = (rawArgv, { debug = false, env = process.env } = {}) => {
   const argv = parseArgs(rawArgv);
-  const environment = buildEnvironment(env2);
+  const environment = buildEnvironment(env);
   const allowedKeys = new Set([
     "_",
     "check",
@@ -2586,7 +2604,7 @@ var color = ansis_default.extend({
   tp: "#00c88a",
   ts: "#db2777"
 });
-var { bold, dim, green, red, tp, ts } = color;
+var { bold: bold2, dim: dim2, green: green2, red: red2, tp, ts } = color;
 var debug = import_debug.default(DEBUG_NAMESPACE);
 var validInsertions = new Set(["after-shebang", "top", "bottom"]);
 var validStyles = new Set(["js", "sh", "ps1", "json"]);
@@ -2609,9 +2627,9 @@ var normalizeEnvValue2 = (value) => {
   const normalized = String(value).trim();
   return normalized === "" ? null : normalized;
 };
-var configureDebug = (rawArgv, env2) => {
-  const debugPattern = normalizeEnvValue2(env2.DEBUG);
-  const toolDebug = normalizeEnvValue2(env2.VERSION_INJECTOR_DEBUG);
+var configureDebug = (rawArgv, env) => {
+  const debugPattern = normalizeEnvValue2(env.DEBUG);
+  const toolDebug = normalizeEnvValue2(env.VERSION_INJECTOR_DEBUG);
   const cliDebugEnabled = rawArgv.includes("--debug");
   const cliDebugDisabled = rawArgv.includes("--no-debug");
   if (cliDebugDisabled) {
@@ -2630,7 +2648,7 @@ var configureDebug = (rawArgv, env2) => {
     }
     return;
   }
-  if (env2.RUNNER_DEBUG === "1") {
+  if (env.RUNNER_DEBUG === "1") {
     import_debug.default.enable(debugPattern ?? DEBUG_NAMESPACE);
     return;
   }
@@ -2656,7 +2674,7 @@ var writeLine = (stream, message = "", ...args) => {
 };
 var writeStatus = (stream, label, colorize, message = "", ...args) => {
   const normalizedMessage = normalizeMessage(message, stream);
-  stream.write(`${bold(colorize(label))} ${format2(normalizedMessage, ...args)}
+  stream.write(`${bold2(colorize(label))} ${format2(normalizedMessage, ...args)}
 `);
 };
 var trace = (message = "", ...args) => {
@@ -2664,10 +2682,10 @@ var trace = (message = "", ...args) => {
     return;
   }
   if (typeof message === "string") {
-    writeStatus(process2.stderr, "debug", dim, "%s %s", dim(`[${DEBUG_NAMESPACE}]`), format2(message, ...args));
+    writeStatus(process2.stderr, "debug", dim2, "%s %s", dim2(`[${DEBUG_NAMESPACE}]`), format2(message, ...args));
     return;
   }
-  writeStatus(process2.stderr, "debug", dim, "%s %O", dim(`[${DEBUG_NAMESPACE}]`), message);
+  writeStatus(process2.stderr, "debug", dim2, "%s %O", dim2(`[${DEBUG_NAMESPACE}]`), message);
 };
 var log = (message = "", ...args) => {
   writeLine(process2.stdout, message, ...args);
@@ -2676,10 +2694,10 @@ var note = (message = "", ...args) => {
   writeStatus(process2.stdout, "note", ts, message, ...args);
 };
 var success = (message = "", ...args) => {
-  writeStatus(process2.stdout, "done", green, message, ...args);
+  writeStatus(process2.stdout, "done", green2, message, ...args);
 };
 var fail = (message = "", exitCode = 1) => {
-  writeStatus(process2.stderr, "error", red, message);
+  writeStatus(process2.stderr, "error", red2, message);
   process2.exit(exitCode);
 };
 var displayValue = (value, fallback = "none") => value === null ? fallback : value;
@@ -2706,7 +2724,7 @@ var renderHelp = () => {
     },
     {
       label: "--name <var>",
-      description: `sets the variable name to update ${dim("[default: SCRIPT_VERSION]")} ${dim("(not used for json)")}`
+      description: `sets the variable name to update ${dim2("[default: SCRIPT_VERSION]")} ${dim2("(not used for json)")}`
     },
     {
       label: "--style <js|sh|ps1|json>",
@@ -2718,7 +2736,7 @@ var renderHelp = () => {
     },
     {
       label: "--debug",
-      description: `shows debug output ${dim("[default: off]")}`
+      description: `shows debug output ${dim2("[default: off]")}`
     },
     {
       label: "-h, --help",
@@ -2730,7 +2748,7 @@ var renderHelp = () => {
     }
   ];
   return [
-    `Usage: ${dim("[VERSION_INJECTOR=...]")} ${bold(`${CLI_NAME} <file> --style <js|sh|ps1|json> --version <value>`)} ${dim("[options]")}`,
+    `Usage: ${dim2("[VERSION_INJECTOR=...]")} ${bold2(`${CLI_NAME} <file> --style <js|sh|ps1|json> --version <value>`)} ${dim2("[options]")}`,
     "",
     "Inject or update version information in a JavaScript, shell, PowerShell, or JSON file.",
     "",
@@ -2802,21 +2820,21 @@ var runInjection = async (options, scriptVersion) => {
     return;
   }
   if (options.dryRun) {
-    note("%s %s %s", tp(result.changed ? "update" : "skip"), ts(targetPath), dim(result.changed ? "(dry run)" : "(already matches)"));
+    note("%s %s %s", tp(result.changed ? "update" : "skip"), ts(targetPath), dim2(result.changed ? "(dry run)" : "(already matches)"));
     return;
   }
   if (!result.changed) {
-    note("%s %s %s", tp("skip"), ts(targetPath), dim("(already matches)"));
+    note("%s %s %s", tp("skip"), ts(targetPath), dim2("(already matches)"));
     return;
   }
   await fs.writeFile(targetPath, result.nextContent, "utf8");
   success("%s %s", tp("update"), ts(targetPath));
 };
-var main = async (rawArgv, scriptVersion, env2) => {
-  configureDebug(rawArgv, env2);
+var main = async (rawArgv, scriptVersion, env) => {
+  configureDebug(rawArgv, env);
   const { argv, options } = resolve_version_injector_options_default(rawArgv, {
     debug: debug.enabled,
-    env: env2
+    env
   });
   if (options.help) {
     log(renderHelp());
@@ -2831,9 +2849,9 @@ var main = async (rawArgv, scriptVersion, env2) => {
   }
   await runInjection(options, scriptVersion);
 };
-var version_injector_cli_default = async (rawArgv, scriptVersion, env2 = process2.env) => {
+var version_injector_cli_default = async (rawArgv, scriptVersion, env = process2.env) => {
   try {
-    await main(rawArgv, scriptVersion, env2);
+    await main(rawArgv, scriptVersion, env);
   } catch (error) {
     trace(error);
     fail(error instanceof Error ? error.message : String(error));
@@ -2841,11 +2859,11 @@ var version_injector_cli_default = async (rawArgv, scriptVersion, env2 = process
 };
 
 // bin/version-injector.js
-const SCRIPT_VERSION = 'v1.4.0';
+const SCRIPT_VERSION = 'v1.4.1';
 if (!SCRIPT_VERSION) {
   SCRIPT_VERSION = get_script_version_default();
 }
 await version_injector_cli_default(process3.argv.slice(2), SCRIPT_VERSION);
 
-//# debugId=EDCB64B2B17132E364756E2164756E21
+//# debugId=810E12E3BAC8856D64756E2164756E21
 //# sourceMappingURL=version-injector.js.map

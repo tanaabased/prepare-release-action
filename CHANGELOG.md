@@ -1,5 +1,7 @@
 ## {{ UNRELEASED_VERSION }} - [{{ UNRELEASED_DATE }}]({{ UNRELEASED_LINK }})
 
+## v1.4.1 - [December 29, 2026](https://github.com/tanaabased/prepare-release-action/releases/tag/v1.4.1)
+
 - Fixed ordinary and verified release sync to stop before updating commits or tags if your branch no longer matches your release SHA. [#59](https://github.com/tanaabased/prepare-release-action/issues/59) [#60](https://github.com/tanaabased/prepare-release-action/pull/60)
 - Updated the development Bun version to 1.4.2 and removed automatic Bun version detection from `.tool-versions`; use `.bun-version` instead.
 
